@@ -1,0 +1,58 @@
+name: CI/CD — Build, Verify & Security Scan
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  terraform-validate:
+    name: Validate Terraform IaC
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - name: Terraform Init & Validate
+        working-directory: terraform
+        run: |
+          terraform init -backend=false
+          terraform validate
+
+  build-and-scan-scenarios:
+    name: Build & Scan Scenarios (${{ matrix.scenario }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        scenario:
+          - 01-nginx-port-conflict
+          - 02-broken-app-permissions
+          - 03-broken-hosts-upstream
+          - 04-nginx-syntax-debug
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Scenario Image
+        run: |
+          docker build -t sadserver-${{ matrix.scenario }}:ci ./scenarios/${{ matrix.scenario }}
+
+      - name: Verify Broken State Fails check.sh
+        run: |
+          CID=$(docker run -d --rm sadserver-${{ matrix.scenario }}:ci)
+          sleep 3
+          if docker exec $CID /usr/local/bin/check.sh; then
+            echo "ERROR: check.sh should fail on an unfixed scenario!"
+            docker rm -f $CID
+            exit 1
+          else
+            echo "PASS: check.sh correctly detected broken state."
+          fi
+          docker rm -f $CID
+
+      - name: Run Trivy Vulnerability Scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: sadserver-${{ matrix.scenario }}:ci
+          format: table
+          exit-code: '0'
+          severity: CRITICAL,HIGH

@@ -1,0 +1,3 @@
+sadlab.manavahir.me {
+    reverse_proxy orchestrator:3000
+}

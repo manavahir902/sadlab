@@ -1,0 +1,63 @@
+services:
+  orchestrator:
+    build: ./orchestrator
+    container_name: sadservers-orchestrator
+    restart: unless-stopped
+    environment:
+      - PORT=3000
+      - ISOLATED_NETWORK=sandbox_isolated
+      - SESSION_TTL_SECONDS=1500
+      - MAX_CONTAINERS=12
+      - MAX_PER_IP=2
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - web_net
+      - sandbox_isolated
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: sadservers-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - web_net
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    container_name: sadservers-cadvisor
+    restart: unless-stopped
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    networks:
+      - web_net
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    container_name: sadservers-prometheus
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    networks:
+      - web_net
+
+networks:
+  web_net:
+    driver: bridge
+  sandbox_isolated:
+    external: true
+
+volumes:
+  caddy_data:
+  caddy_config:
