@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SadLab — Linux Troubleshooting Lab</title>
+  <link rel="icon" type="image/jpeg" href="/logo.jpg" />
   <style>
     :root {
       --bg: #09090b;
@@ -65,18 +66,13 @@
       gap: 8px;
     }
 
-    .logo-mark {
-      width: 22px;
-      height: 22px;
-      background: var(--text);
-      color: var(--bg);
-      border-radius: 5px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--mono);
-      font-size: 12px;
-      font-weight: 800;
+    .logo-img {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      object-fit: cover;
+      display: block;
     }
 
     .nav-divider {
@@ -478,7 +474,7 @@
   <nav>
     <div class="nav-left">
       <div class="logo">
-        <span class="logo-mark">&gt;_</span>
+        <img src="/logo.jpg" alt="SadLab" class="logo-img" />
         SadLab
       </div>
       <span class="nav-divider"></span>
