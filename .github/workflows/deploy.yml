@@ -1,0 +1,43 @@
+name: Deploy to Production EC2
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Deploy SadLab to EC2
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync & Rebuild on EC2
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+        run: |
+          if [ -z "$EC2_HOST" ] || [ -z "$EC2_SSH_KEY" ]; then
+            echo "Skipping deploy: EC2_HOST or EC2_SSH_KEY secret not configured."
+            exit 0
+          fi
+          mkdir -p ~/.ssh
+          echo "$EC2_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
+
+          rsync -avz --delete \
+            --exclude '.git' --exclude 'terraform' --exclude 'node_modules' \
+            -e "ssh -i ~/.ssh/deploy_key" \
+            ./ ubuntu@"$EC2_HOST":/opt/sadservers/
+
+          ssh -i ~/.ssh/deploy_key ubuntu@"$EC2_HOST" 'bash -s' << 'EOF'
+            set -e
+            cd /opt/sadservers
+            for d in scenarios/*/; do
+              prefix=$(basename "$d" | cut -d- -f1)
+              docker build -t "sadserver-scenario-$prefix" "$d"
+            done
+            docker compose up -d --build
+          EOF

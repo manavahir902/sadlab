@@ -19,16 +19,25 @@ jobs:
           terraform init -backend=false
           terraform validate
 
+  discover-scenarios:
+    name: Discover Scenarios
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: set-matrix
+        run: |
+          SCENARIOS=$(ls -1 scenarios | jq -R -s -c 'split("\n")[:-1]')
+          echo "matrix=$SCENARIOS" >> $GITHUB_OUTPUT
+
   build-and-scan-scenarios:
-    name: Build & Scan Scenarios (${{ matrix.scenario }})
+    name: Build & Scan (${{ matrix.scenario }})
+    needs: discover-scenarios
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        scenario:
-          - 01-nginx-port-conflict
-          - 02-broken-app-permissions
-          - 03-broken-hosts-upstream
-          - 04-nginx-syntax-debug
+        scenario: ${{ fromJson(needs.discover-scenarios.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
 

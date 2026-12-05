@@ -43,6 +43,15 @@ docker compose up -d --build
 
 Open `http://localhost` in your browser!
 
+## Contributing (Add Scenarios & Features)
+
+We welcome contributions from other DevOps builders!
+See **[CONTRIBUTING.md](./CONTRIBUTING.md)** for the full guide on adding new troubleshooting scenarios or UI/backend features.
+
+- Contributors fork the repo and open a **Pull Request** to `main`.
+- GitHub Actions automatically discovers and tests every scenario in `scenarios/` and scans images with **Trivy**.
+- Once a maintainer approves and merges the PR into `main`, changes deploy to **https://sadlab.manavahir.me**.
+
 ## Deploy to AWS with Terraform
 
 ```bash
