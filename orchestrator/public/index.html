@@ -3,173 +3,515 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SadLab — Linux &amp; DevOps Troubleshooting Lab</title>
+  <title>SADLAB // LINUX TROUBLESHOOTING LAB</title>
   <style>
     :root {
-      --bg: #070b12;
-      --surface: #0f1623;
-      --surface-hover: #151e30;
-      --border: #1e293b;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-dim: rgba(56, 189, 248, 0.14);
-      --green: #22c55e;
-      --green-dim: rgba(34, 197, 94, 0.14);
-      --red: #ef4444;
-      --amber: #f59e0b;
+      --paper: #F4F4F0;
+      --paper-alt: #EAE8E3;
+      --ink: #111111;
+      --ink-muted: #555550;
+      --red: #E61919;
+      --ok: #15803D;
+      --mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0 !important;
+    }
+
     body {
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
     }
-    header {
-      padding: 0.9rem 2rem;
-      border-bottom: 1px solid var(--border);
+
+    /* Subtle analog paper grain */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Top Telemetry Strip */
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      border-bottom: 2px solid var(--ink);
+      background: var(--paper);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      padding: 0.65rem 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: stretch;
+      border-left: 1px solid var(--ink);
+    }
+
+    .tele-cell {
+      padding: 0.65rem 1rem;
+      border-left: 1px solid var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      white-space: nowrap;
+    }
+
+    .tele-cell:first-child { border-left: none; }
+
+    .tele-cell a {
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .tele-cell a:hover { color: var(--red); }
+
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      background: var(--red);
+      display: inline-block;
+    }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      border-left: 1px solid var(--ink);
+      border-right: 1px solid var(--ink);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Masthead */
+    .masthead {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .mast-title {
+      padding: 2rem 1.5rem 1.75rem;
+      border-right: 1px solid var(--ink);
+    }
+
+    .mast-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--red);
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .mast-title h1 {
+      font-size: clamp(2.8rem, 6.5vw, 5.2rem);
+      font-weight: 900;
+      line-height: 0.88;
+      letter-spacing: -0.045em;
+      text-transform: uppercase;
+    }
+
+    .mast-meta {
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--paper-alt);
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .mast-specs {
+      border-top: 1px solid var(--ink);
+      padding-top: 0.75rem;
+      margin-top: 1rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Controls Bar */
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      border-bottom: 1px solid var(--ink);
+      background: var(--paper);
+    }
+
+    .search {
+      border: none;
+      border-right: 1px solid var(--ink);
+      background: transparent;
+      padding: 0.85rem 1.5rem;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--ink);
+      width: 100%;
+    }
+
+    .search::placeholder { color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.06em; font-size: 11px; }
+    .search:focus { outline: none; background: #FFFFFF; }
+
+    .filter-btn {
+      border: none;
+      border-right: 1px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      padding: 0.85rem 1.35rem;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .filter-btn:last-child { border-right: none; }
+    .filter-btn:hover { background: var(--paper-alt); }
+    .filter-btn.active { background: var(--ink); color: var(--paper); }
+
+    /* Blueprint 1px Hairline Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1px;
+      background: var(--ink);
+      border-bottom: 1px solid var(--ink);
+    }
+
+    .card {
+      background: var(--paper);
+      padding: 1.65rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      transition: background 0.12s;
+    }
+
+    .card:hover { background: #FFFFFF; }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      border-bottom: 1px solid var(--ink);
+      padding-bottom: 0.85rem;
+    }
+
+    .card-num {
+      font-family: var(--mono);
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .card-badges {
+      display: flex;
+      gap: 0.4rem;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .badge-diff {
+      border: 1px solid var(--ink);
+      padding: 0.2rem 0.45rem;
+    }
+
+    .badge-diff.Medium {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .badge-solved {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 0.2rem 0.5rem;
+    }
+
+    .card h3 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+
+    .card p {
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #2A2A27;
+      flex: 1;
+    }
+
+    .card-foot {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 1rem;
-      background: var(--surface);
+      padding-top: 0.75rem;
+      border-top: 1px dashed #B5B5AE;
     }
-    .brand { font-weight: 700; font-size: 1.15rem; display: flex; align-items: center; gap: 0.65rem; }
-    .badge {
-      font-size: 0.72rem; font-weight: 600; background: var(--accent-dim); color: var(--accent);
-      padding: 0.2rem 0.6rem; border-radius: 999px; border: 1px solid rgba(56, 189, 248, 0.3);
-    }
-    .header-right { display: flex; align-items: center; gap: 1.25rem; font-size: 0.85rem; color: var(--muted); }
-    .pill-stat {
-      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
-      padding: 0.3rem 0.7rem; border-radius: 8px;
-    }
-    main { flex: 1; padding: 1.75rem 2rem; max-width: 1240px; width: 100%; margin: 0 auto; }
-    .hero { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
-    .hero h1 { font-size: 1.7rem; letter-spacing: -0.02em; }
-    .hero p { color: var(--muted); margin-top: 0.35rem; font-size: 0.95rem; }
-    .controls { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; margin-bottom: 1.25rem; }
-    .search {
-      background: var(--surface); border: 1px solid var(--border); color: var(--text);
-      padding: 0.55rem 0.9rem; border-radius: 8px; min-width: 240px; font-size: 0.9rem;
-    }
-    .search:focus { outline: none; border-color: var(--accent); }
-    .filter-btn {
-      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
-      padding: 0.5rem 0.9rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
-    }
-    .filter-btn.active { background: var(--accent-dim); color: var(--accent); border-color: rgba(56, 189, 248, 0.4); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.15rem; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 1.35rem; display: flex; flex-direction: column; gap: 0.85rem; transition: border-color 0.15s;
-    }
-    .card:hover { border-color: #334155; }
-    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
-    .card-top h3 { font-size: 1.05rem; line-height: 1.35; }
-    .badges { display: flex; gap: 0.4rem; flex-shrink: 0; }
-    .diff {
-      font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.55rem; border-radius: 6px;
-      background: var(--green-dim); color: var(--green);
-    }
-    .diff.Medium { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
-    .solved-pill {
-      font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.55rem; border-radius: 6px;
-      background: var(--green); color: #052e16;
-    }
-    .tags { display: flex; gap: 0.4rem; flex-wrap: wrap; }
-    .tag {
-      font-size: 0.72rem; color: var(--muted); background: rgba(255,255,255,0.04);
-      padding: 0.15rem 0.5rem; border-radius: 4px; border: 1px solid var(--border);
-    }
-    .card p { color: var(--muted); font-size: 0.9rem; line-height: 1.5; flex: 1; }
-    button {
-      cursor: pointer; border: none; border-radius: 8px; padding: 0.65rem 1.1rem;
-      font-weight: 600; font-size: 0.88rem; transition: opacity 0.15s;
-    }
-    button:hover { opacity: 0.9; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: var(--accent); color: #06121e; }
-    .btn-success { background: var(--green); color: #052e16; }
-    .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.35); }
-    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
 
-    #workspace { display: none; flex-direction: column; gap: 0.85rem; height: calc(100vh - 115px); }
-    .toolbar {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-      padding: 0.85rem 1.2rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;
+    .tags {
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--ink-muted);
     }
-    .toolbar-info h2 { font-size: 1.05rem; margin-bottom: 0.2rem; }
-    .toolbar-info p { font-size: 0.85rem; color: var(--muted); }
-    .toolbar-actions { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
-    .timer {
-      font-family: ui-monospace, monospace; font-size: 0.92rem; color: var(--amber);
-      padding: 0.4rem 0.7rem; background: rgba(245, 158, 11, 0.1); border-radius: 6px;
+
+    .btn-launch {
+      background: var(--ink);
+      color: var(--paper);
+      border: 1px solid var(--ink);
+      padding: 0.65rem 1.15rem;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
     }
-    #status-banner { display: none; padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.9rem; font-weight: 500; }
-    #status-banner.ok { display: block; background: var(--green-dim); border: 1px solid var(--green); color: #86efac; }
-    #status-banner.err { display: block; background: rgba(239, 68, 68, 0.15); border: 1px solid var(--red); color: #fca5a5; }
+
+    .btn-launch:hover { background: var(--red); border-color: var(--red); }
+    .btn-launch:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Active Terminal Workspace */
+    #workspace {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      height: calc(100vh - 42px);
+    }
+
+    .ws-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      border-bottom: 2px solid var(--ink);
+      background: var(--paper-alt);
+    }
+
+    .ws-info {
+      padding: 0.9rem 1.5rem;
+      border-right: 1px solid var(--ink);
+    }
+
+    .ws-info h2 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+    }
+
+    .ws-info p {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #333330;
+      margin-top: 0.25rem;
+    }
+
+    .ws-actions {
+      display: flex;
+      align-items: stretch;
+    }
+
+    .ws-timer {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 0 1.15rem;
+      display: flex;
+      align-items: center;
+      border-right: 1px solid var(--ink);
+      background: var(--paper);
+    }
+
+    .ws-btn {
+      border: none;
+      border-right: 1px solid var(--ink);
+      padding: 0 1.2rem;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .ws-btn:last-child { border-right: none; }
+    .ws-btn:hover { background: var(--paper-alt); }
+    .ws-btn-check { background: var(--ink); color: var(--paper); }
+    .ws-btn-check:hover { background: var(--red); }
+    .ws-btn-end { color: var(--red); }
+    .ws-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
     #hints-box {
-      display: none; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-      padding: 0.75rem 1rem; font-size: 0.85rem; color: var(--muted);
+      display: none;
+      padding: 0.85rem 1.5rem;
+      border-bottom: 1px solid var(--ink);
+      background: #FFFFFF;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.6;
     }
-    #hints-box code { background: rgba(255,255,255,0.08); padding: 0.1rem 0.35rem; border-radius: 4px; color: var(--text); }
+
+    #hints-box code {
+      background: var(--paper-alt);
+      border: 1px solid #C8C6BE;
+      padding: 0.1rem 0.35rem;
+    }
+
+    #status-banner {
+      display: none;
+      padding: 0.75rem 1.5rem;
+      border-bottom: 1px solid var(--ink);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    #status-banner.ok { display: block; background: #DCFCE7; color: #14532D; }
+    #status-banner.err { display: block; background: #FEE2E2; color: #7F1D1D; }
+
     iframe#terminal-frame {
-      flex: 1; width: 100%; border: 1px solid var(--border); border-radius: 10px; background: #000;
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #0A0A0A;
+    }
+
+    footer {
+      border-top: 1px solid var(--ink);
+      padding: 0.75rem 1.5rem;
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      background: var(--paper-alt);
+    }
+
+    @media (max-width: 860px) {
+      .masthead, .grid, .ws-bar { grid-template-columns: 1fr; }
+      .mast-title, .ws-info { border-right: none; border-bottom: 1px solid var(--ink); }
+      .controls { grid-template-columns: 1fr 1fr 1fr; }
+      .search { grid-column: 1 / -1; border-right: none; border-bottom: 1px solid var(--ink); }
+      .topbar { grid-template-columns: 1fr; }
+      .topbar-right { border-left: none; border-top: 1px solid var(--ink); }
+      .ws-actions { flex-wrap: wrap; }
+      .ws-timer, .ws-btn { padding: 0.7rem 1rem; border-top: 1px solid var(--ink); }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      SadLab <span class="badge">Zero-Egress Docker Sandbox</span>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span><span class="dot-live"></span> [ SYS // SADLAB.MANAVAHIR.ME ]</span>
+      <span>NET: SANDBOX_ISOLATED (--INTERNAL)</span>
+      <span>INIT: SYSTEMCTL_REPLACEMENT</span>
     </div>
-    <div class="header-right">
-      <a href="https://github.com/manavahir902/sadlab" target="_blank" rel="noopener" style="color: var(--accent); text-decoration: none; font-weight: 600;">GitHub</a>
-      <span class="pill-stat" id="solved-stat">0 / 0 Solved</span>
-      <span class="pill-stat" id="stats">Active: - / -</span>
+    <div class="topbar-right">
+      <div class="tele-cell" id="solved-stat">SOLVED: 0/0</div>
+      <div class="tele-cell" id="stats">SLOTS: -/-</div>
+      <div class="tele-cell"><a href="https://github.com/manavahir902/sadlab" target="_blank" rel="noopener">SRC // GITHUB &nearr;</a></div>
     </div>
   </header>
 
   <main>
     <section id="catalog-view">
-      <div class="hero">
-        <div>
-          <h1>Linux &amp; DevOps Troubleshooting Lab</h1>
-          <p>Spin up an isolated Debian container with <code>systemctl</code>, diagnose the broken service in your browser terminal, and verify your fix.</p>
+      <div class="masthead">
+        <div class="mast-title">
+          <div class="mast-kicker">// EPHEMERAL LINUX INCIDENT SIMULATOR</div>
+          <h1>SADLAB<br/>MANUAL</h1>
+        </div>
+        <div class="mast-meta">
+          <p>
+            Select a broken Linux environment below. Each instance boots an isolated Debian Bookworm container with <code>systemctl</code>, zero outbound internet, and a 25-minute TTL.
+          </p>
+          <div class="mast-specs">
+            <span>MEM_CAP: 256MB</span>
+            <span>CPU_CAP: 0.50</span>
+            <span>PID_CAP: 128</span>
+            <span>EGRESS: BLOCKED</span>
+          </div>
         </div>
       </div>
 
       <div class="controls">
-        <input class="search" id="search-input" type="text" placeholder="Search scenarios (nginx, dns, permissions)..." oninput="renderScenarios()" />
-        <button class="filter-btn active" onclick="setFilter('All', this)">All</button>
-        <button class="filter-btn" onclick="setFilter('Easy', this)">Easy</button>
-        <button class="filter-btn" onclick="setFilter('Medium', this)">Medium</button>
+        <input class="search" id="search-input" type="text" placeholder="Filter by keyword (nginx, dns, permissions)..." oninput="renderScenarios()" />
+        <button class="filter-btn active" onclick="setFilter('All', this)">ALL</button>
+        <button class="filter-btn" onclick="setFilter('Easy', this)">EASY</button>
+        <button class="filter-btn" onclick="setFilter('Medium', this)">MEDIUM</button>
       </div>
 
       <div class="grid" id="scenarios-grid"></div>
+
+      <footer>
+        <span>OPEN SOURCE INFRASTRUCTURE // TERRAFORM + DOCKER + CADDY</span>
+        <span>PRs WELCOME &rarr; GITHUB.COM/MANAVAHIR902/SADLAB</span>
+      </footer>
     </section>
 
     <section id="workspace">
-      <div class="toolbar">
-        <div class="toolbar-info">
+      <div class="ws-bar">
+        <div class="ws-info">
           <h2 id="active-title"></h2>
           <p id="active-desc"></p>
         </div>
-        <div class="toolbar-actions">
-          <span class="timer" id="timer">25:00</span>
-          <button class="btn-ghost" onclick="toggleHints()">Hints</button>
-          <button class="btn-success" id="check-btn" onclick="checkSolution()">Check Solution</button>
-          <button class="btn-danger" onclick="destroySession()">End Session</button>
+        <div class="ws-actions">
+          <div class="ws-timer" id="timer">TTL 25:00</div>
+          <button class="ws-btn" onclick="toggleHints()">[ HINTS ]</button>
+          <button class="ws-btn ws-btn-check" id="check-btn" onclick="checkSolution()">[ CHECK SOLUTION ]</button>
+          <button class="ws-btn ws-btn-end" onclick="destroySession()">[ TERMINATE ]</button>
         </div>
       </div>
       <div id="hints-box"></div>
       <div id="status-banner"></div>
-      <iframe id="terminal-frame" title="Web Terminal"></iframe>
+      <iframe id="terminal-frame" title="SadLab Web Terminal"></iframe>
     </section>
   </main>
 
@@ -204,14 +546,14 @@
       const res = await fetch('/api/scenarios');
       const data = await res.json();
       allScenarios = data.scenarios;
-      document.getElementById('stats').textContent = `Active: ${data.activeCount} / ${data.maxContainers}`;
+      document.getElementById('stats').textContent = `SLOTS: ${data.activeCount}/${data.maxContainers}`;
       renderScenarios();
     }
 
     function renderScenarios() {
       const query = document.getElementById('search-input').value.trim().toLowerCase();
       const solved = getSolvedSet();
-      document.getElementById('solved-stat').textContent = `${solved.size} / ${allScenarios.length} Solved`;
+      document.getElementById('solved-stat').textContent = `SOLVED: ${solved.size}/${allScenarios.length}`;
 
       const filtered = allScenarios.filter((s) => {
         const matchDiff = currentFilter === 'All' || s.difficulty === currentFilter;
@@ -224,21 +566,28 @@
 
       const grid = document.getElementById('scenarios-grid');
       grid.innerHTML = '';
-      filtered.forEach((s) => {
+      filtered.forEach((s, idx) => {
         const isSolved = solved.has(s.id);
+        const numMatch = s.id.match(/^(\d+)/);
+        const num = numMatch ? numMatch[1] : String(idx + 1).padStart(2, '0');
+        const cleanTitle = s.title.replace(/^\d+\.\s*/, '');
+
         const card = document.createElement('div');
         card.className = 'card';
         card.innerHTML = `
-          <div class="card-top">
-            <h3>${s.title}</h3>
-            <div class="badges">
-              ${isSolved ? '<span class="solved-pill">Solved</span>' : ''}
-              <span class="diff ${s.difficulty}">${s.difficulty}</span>
+          <div class="card-head">
+            <span class="card-num">${num}</span>
+            <div class="card-badges">
+              ${isSolved ? '<span class="badge-solved">[SOLVED]</span>' : ''}
+              <span class="badge-diff ${s.difficulty}">[${s.difficulty}]</span>
             </div>
           </div>
-          <div class="tags">${(s.tags || []).map((t) => `<span class="tag">${t}</span>`).join('')}</div>
+          <h3>${cleanTitle}</h3>
           <p>${s.description}</p>
-          <button class="btn-primary" onclick="startScenario('${s.id}', this)">Start Scenario</button>
+          <div class="card-foot">
+            <span class="tags">${(s.tags || []).map((t) => `#${t}`).join(' ')}</span>
+            <button class="btn-launch" onclick="startScenario('${s.id}', this)">LAUNCH &gt;&gt;</button>
+          </div>
         `;
         grid.appendChild(card);
       });
@@ -246,7 +595,7 @@
 
     async function startScenario(scenarioId, btn) {
       btn.disabled = true;
-      btn.textContent = 'Booting container...';
+      btn.textContent = 'BOOTING...';
       try {
         const res = await fetch('/api/start', {
           method: 'POST',
@@ -259,10 +608,10 @@
         activeSession = data;
         document.getElementById('catalog-view').style.display = 'none';
         document.getElementById('workspace').style.display = 'flex';
-        document.getElementById('active-title').textContent = data.scenario.title;
+        document.getElementById('active-title').textContent = `// ${data.scenario.title}`;
         document.getElementById('active-desc').textContent = data.scenario.description;
-        document.getElementById('hints-box').innerHTML = '<strong>Hints:</strong><ul>' +
-          data.scenario.hints.map((h) => `<li style="margin-left:1.2rem;margin-top:0.25rem;">${h.replace(/`([^`]+)`/g, '<code>$1</code>')}</li>`).join('') + '</ul>';
+        document.getElementById('hints-box').innerHTML = '<strong>[ DIAGNOSTIC HINTS ]</strong><ul style="margin-top:0.35rem;">' +
+          data.scenario.hints.map((h) => `<li style="margin-left:1.2rem;margin-top:0.2rem;">${h.replace(/`([^`]+)`/g, '<code>$1</code>')}</li>`).join('') + '</ul>';
         document.getElementById('hints-box').style.display = 'none';
         document.getElementById('status-banner').className = '';
         document.getElementById('terminal-frame').src = data.terminalUrl;
@@ -272,7 +621,7 @@
         alert(err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Start Scenario';
+        btn.textContent = 'LAUNCH >>';
       }
     }
 
@@ -282,10 +631,10 @@
         const remaining = Math.max(0, expiresAt - Math.floor(Date.now() / 1000));
         const m = String(Math.floor(remaining / 60)).padStart(2, '0');
         const s = String(remaining % 60).padStart(2, '0');
-        document.getElementById('timer').textContent = `${m}:${s}`;
+        document.getElementById('timer').textContent = `TTL ${m}:${s}`;
         if (remaining === 0) {
           clearInterval(timerInterval);
-          alert('Session expired and container was reaped.');
+          alert('Session TTL expired and container was reaped.');
           resetToCatalog();
         }
       };
@@ -302,7 +651,7 @@
       if (!activeSession) return;
       const btn = document.getElementById('check-btn');
       btn.disabled = true;
-      btn.textContent = 'Checking...';
+      btn.textContent = '[ CHECKING... ]';
       try {
         const res = await fetch(`/api/check/${activeSession.sessionId}`, { method: 'POST' });
         const data = await res.json();
@@ -314,7 +663,7 @@
         }
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Check Solution';
+        btn.textContent = '[ CHECK SOLUTION ]';
       }
     }
 
