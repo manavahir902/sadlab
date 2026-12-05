@@ -1,4 +1,4 @@
-name: CI/CD — Build, Verify & Security Scan
+name: CI/CD - Build, Verify & Security Scan
 
 on:
   push:

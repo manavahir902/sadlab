@@ -1,4 +1,4 @@
-# SadLab — Ephemeral Linux & DevOps Troubleshooting Lab
+# SadLab - Ephemeral Linux & DevOps Troubleshooting Lab
 
 An open-source, self-hosted **Linux & DevOps troubleshooting platform** ([github.com/manavahir902/sadlab](https://github.com/manavahir902/sadlab)). Users spin up isolated, zero-egress Debian containers in one click, debug broken services in a browser terminal (`ttyd` + `systemctl`), and verify their fix against automated grading scripts (`check.sh`).
 
@@ -20,10 +20,10 @@ flowchart LR
 - **Real `systemctl` Experience:** Uses `docker-systemctl-replacement` inside unprivileged containers so standard commands (`systemctl start nginx`, `systemctl status nginx`, `ss -tulpn`, `nginx -t`) work naturally.
 
 ## Scenarios Included
-1. **01-nginx-port-conflict** (`Easy`) — Identify and stop a rogue process squatting on port 80, then start Nginx.
-2. **02-broken-app-permissions** (`Medium`) — Fix missing Nginx site symlink and broken file permissions on `/var/www/app/health.json`.
-3. **03-broken-hosts-upstream** (`Easy`) — Diagnose and fix a broken `/etc/hosts` entry causing Nginx 502/timeouts.
-4. **04-nginx-syntax-debug** (`Medium`) — Debug an Nginx configuration syntax error with `nginx -t` and update the listening port.
+1. **01-nginx-port-conflict** (`Easy`) - Identify and stop a rogue process squatting on port 80, then start Nginx.
+2. **02-broken-app-permissions** (`Medium`) - Fix missing Nginx site symlink and broken file permissions on `/var/www/app/health.json`.
+3. **03-broken-hosts-upstream** (`Easy`) - Diagnose and fix a broken `/etc/hosts` entry causing Nginx 502/timeouts.
+4. **04-nginx-syntax-debug** (`Medium`) - Debug an Nginx configuration syntax error with `nginx -t` and update the listening port.
 
 ## Run Locally in 1 Minute
 
