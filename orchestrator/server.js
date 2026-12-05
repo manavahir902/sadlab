@@ -7,7 +7,8 @@ const path = require('path');
 
 const app = express();
 const server = http.createServer(app);
-const proxy = httpProxy.createProxyServer({ ws: true });
+server.requestTimeout = 0;
+const proxy = httpProxy.createProxyServer({ ws: true, timeout: 0, proxyTimeout: 0 });
 
 const PORT = process.env.PORT || 3000;
 const ISOLATED_NETWORK = process.env.ISOLATED_NETWORK || 'sandbox_isolated';
@@ -289,6 +290,9 @@ server.on('upgrade', (req, socket, head) => {
     socket.destroy();
     return;
   }
+  socket.setTimeout(0);
+  socket.setNoDelay(true);
+  socket.setKeepAlive(true, 10000);
   req.url = match[2] || '/';
   proxy.ws(req, socket, head, { target: `http://${session.ip}:7681` }, (err) => {
     console.error('WS proxy error:', err.message);
