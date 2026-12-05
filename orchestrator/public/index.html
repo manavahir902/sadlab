@@ -684,12 +684,19 @@
         const res = await fetch(`/api/check/${activeSession.sessionId}`, { method: 'POST' });
         const data = await res.json();
         const banner = document.getElementById('status-banner');
-        banner.textContent = data.message;
         banner.className = data.solved ? 'ok' : 'err';
         if (data.solved) {
           markSolvedLocal(activeSession.scenario.id);
+          banner.textContent = `${data.message} Returning to home in 3s...`;
+          setTimeout(() => {
+            destroySession();
+          }, 3000);
+        } else {
+          banner.textContent = data.message;
+          btn.disabled = false;
+          btn.textContent = 'Check Solution';
         }
-      } finally {
+      } catch {
         btn.disabled = false;
         btn.textContent = 'Check Solution';
       }
