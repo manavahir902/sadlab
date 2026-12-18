@@ -1,5 +1,7 @@
 # SadLab - Ephemeral Linux & DevOps Troubleshooting Lab
 
+> **Status Notice:** The live public demo at `https://sadlab.manavahir.me` is temporarily paused/offline to conserve cloud credits. You can still run the full SadLab platform locally in 1 minute using Docker (see [Run Locally in 1 Minute](#run-locally-in-1-minute) below).
+
 An open-source, self-hosted **Linux & DevOps troubleshooting platform** ([github.com/manavahir902/sadlab](https://github.com/manavahir902/sadlab)). Users spin up isolated, zero-egress Debian containers in one click, debug broken services in a browser terminal (`ttyd` + `systemctl`), and verify their fix against automated grading scripts (`check.sh`).
 
 ## Architecture
